@@ -1,0 +1,195 @@
+---
+/**
+ * @file Group.astro
+ * @description Flexbox layout container for orchestrating multiple items in rows,
+ * columns, or responsive stacks with gap spacing.
+ *
+ * Direct 1:1 port of Drupal Single Directory Component (SDC):
+ * `juc_sdc:group` (drupal/web/modules/custom/juc_sdc/components/group/)
+ *
+ * Supported features:
+ * - Direction variants: column, row, responsive-md (stacked mobile, row desktop),
+ *   responsive-lg, reverse variants.
+ * - Alignment controls: alignment within the group (`items_align`) and alignment
+ *   within parent flex container (`flex_align`).
+ * - Spacing & aesthetics: configurable flexGap, border radius, padding, and DaisyUI
+ *   semantic background color tokens.
+ * - Renders child elements passed into the default `<slot />` (corresponding to Drupal's `group_slot`).
+ */
+
+export interface Props {
+  /**
+   * Layout direction for items in this group.
+   * - 'column': Stack vertically
+   * - 'row': Arrange horizontally
+   * - 'responsive-md': Stack vertically on mobile, horizontal on medium screens (md:flex-row)
+   * - 'responsive-lg': Stack vertically on mobile, horizontal on large screens (lg:flex-row)
+   * - 'column-reverse': Vertical reverse order
+   * - 'row-reverse': Horizontal reverse order
+   */
+  flex_direction?: 'column' | 'row' | 'responsive-md' | 'responsive-lg' | 'column-reverse' | 'row-reverse';
+  flexDirection?: 'column' | 'row' | 'responsive-md' | 'responsive-lg' | 'column-reverse' | 'row-reverse';
+
+  /**
+   * Alignment of items along cross and main axes within this group.
+   * - 'start': items-start justify-start
+   * - 'center': items-center justify-center
+   * - 'end': items-end justify-end
+   */
+  items_align?: 'start' | 'center' | 'end';
+  itemsAlign?: 'start' | 'center' | 'end';
+
+  /**
+   * Self-alignment of this group container within its parent container.
+   * - 'start': self-start
+   * - 'center': self-center
+   * - 'end': self-end
+   */
+  flex_align?: 'start' | 'center' | 'end';
+  flexAlign?: 'start' | 'center' | 'end';
+
+  /**
+   * Space between child items.
+   * - 'sm': gap-2
+   * - 'md': gap-4
+   * - 'lg': gap-8
+   * - 'xl': gap-16
+   */
+  flex_gap?: 'sm' | 'md' | 'lg' | 'xl';
+  flexGap?: 'sm' | 'md' | 'lg' | 'xl';
+
+  /**
+   * Rounded corners radius.
+   */
+  radius?: 'sm' | 'md' | 'lg' | 'xl';
+
+  /**
+   * Inner padding for the container.
+   */
+  padding?: 'sm' | 'md' | 'lg' | 'xl';
+
+  /**
+   * Background color using DaisyUI semantic color variables.
+   */
+  background?:
+    | 'default'
+    | 'base-100'
+    | 'base-200'
+    | 'base-300'
+    | 'primary'
+    | 'secondary'
+    | 'accent'
+    | 'neutral'
+    | 'info'
+    | 'success'
+    | 'warning'
+    | 'error';
+
+  /**
+   * Additional optional CSS classes.
+   */
+  class?: string;
+  className?: string;
+}
+
+const {
+  flex_direction,
+  flexDirection = flex_direction || 'column',
+  items_align,
+  itemsAlign = items_align || 'start',
+  flex_align,
+  flexAlign = flex_align || 'center',
+  flex_gap,
+  flexGap = flex_gap || 'md',
+  radius,
+  padding,
+  background = 'default',
+  class: extraClass = '',
+  className = '',
+} = Astro.props;
+
+// 1. Map direction variants to Tailwind flexbox classes
+const directionMap: Record<string, string> = {
+  column: 'flex-col',
+  row: 'flex-row',
+  'responsive-md': 'flex-col md:flex-row',
+  'responsive-lg': 'flex-col lg:flex-row',
+  'column-reverse': 'flex-col-reverse',
+  'row-reverse': 'flex-row-reverse',
+};
+
+// 2. Map items alignment within group
+const itemsAlignMap: Record<string, string> = {
+  start: 'items-start justify-start',
+  center: 'items-center justify-center',
+  end: 'items-end justify-end',
+};
+
+// 3. Map self-alignment within parent container
+const flexAlignMap: Record<string, string> = {
+  start: 'self-start',
+  center: 'self-center',
+  end: 'self-end',
+};
+
+// 4. Map spacing gaps
+const gapMap: Record<string, string> = {
+  sm: 'gap-2',
+  md: 'gap-4',
+  lg: 'gap-8',
+  xl: 'gap-16',
+};
+
+// 5. Map corner radius
+const radiusMap: Record<string, string> = {
+  sm: 'rounded-sm',
+  md: 'rounded-md',
+  lg: 'rounded-lg',
+  xl: 'rounded-xl',
+};
+
+// 6. Map container padding
+const paddingMap: Record<string, string> = {
+  sm: 'p-4',
+  md: 'p-8',
+  lg: 'p-12',
+  xl: 'p-16',
+};
+
+// 7. Map DaisyUI semantic backgrounds with matching content text color tokens
+const backgroundMap: Record<string, string> = {
+  default: '',
+  'base-100': 'bg-base-100 text-base-content',
+  'base-200': 'bg-base-200 text-base-content',
+  'base-300': 'bg-base-300 text-base-content',
+  primary: 'bg-primary text-primary-content',
+  secondary: 'bg-secondary text-secondary-content',
+  accent: 'bg-accent text-accent-content',
+  neutral: 'bg-neutral text-neutral-content',
+  info: 'bg-info text-info-content',
+  success: 'bg-success text-success-content',
+  warning: 'bg-warning text-warning-content',
+  error: 'bg-error text-error-content',
+};
+
+// Assemble compiled class list matching Drupal CVA output
+const groupClasses = [
+  'flex',
+  directionMap[flexDirection] || 'flex-col',
+  itemsAlignMap[itemsAlign] || 'items-start justify-start',
+  flexAlignMap[flexAlign] || 'self-center',
+  gapMap[flexGap] || 'gap-4',
+  radius ? radiusMap[radius] : '',
+  padding ? paddingMap[padding] : '',
+  backgroundMap[background] || '',
+  extraClass,
+  className,
+]
+  .filter(Boolean)
+  .join(' ');
+---
+
+<div class={groupClasses}>
+  <!-- Default slot corresponds directly to Drupal SDC group_slot -->
+  <slot />
+</div>

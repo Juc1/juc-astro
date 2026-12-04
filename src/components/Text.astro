@@ -1,0 +1,152 @@
+---
+/**
+ * @file Text.astro
+ * @description Rich body text typography component formatting HTML blocks, lists,
+ * blockquotes, links, and sizing variants.
+ *
+ * Direct 1:1 port of Drupal Single Directory Component (SDC):
+ * `juc_sdc:text` (drupal/web/modules/custom/juc_sdc/components/text/)
+ *
+ * Supported features:
+ * - Direct HTML string rendering via `text` prop (with `set:html`), or child rendering via `<slot />`.
+ * - Responsive text scale: from `text-xs` up to `text-7xl` (defaults to `normal`).
+ * - Configurable line height: none, tight, snug, normal, relaxed, loose.
+ * - Semantic text color variants: 'default' (text-base-content), 'inverted' (text-base-100), 'primary'.
+ * - Comprehensive child typography styling for paragraphs, lists, links, blockquotes, and tables.
+ */
+
+export interface Props {
+  /**
+   * Rich HTML text content (e.g. from Drupal Canvas or CKEditor).
+   * If omitted, default slot content is rendered.
+   */
+  text?: string;
+
+  /**
+   * Responsive text sizing variant.
+   */
+  text_size?:
+    | 'text-xs'
+    | 'text-sm'
+    | 'normal'
+    | 'text-lg'
+    | 'text-xl'
+    | 'text-2xl'
+    | 'text-3xl'
+    | 'text-4xl'
+    | 'text-5xl'
+    | 'text-6xl'
+    | 'text-7xl';
+  textSize?:
+    | 'text-xs'
+    | 'text-sm'
+    | 'normal'
+    | 'text-lg'
+    | 'text-xl'
+    | 'text-2xl'
+    | 'text-3xl'
+    | 'text-4xl'
+    | 'text-5xl'
+    | 'text-6xl'
+    | 'text-7xl';
+
+  /**
+   * Line height variant.
+   */
+  line_height?: 'default' | 'none' | 'tight' | 'snug' | 'normal' | 'relaxed' | 'loose';
+  lineHeight?: 'default' | 'none' | 'tight' | 'snug' | 'normal' | 'relaxed' | 'loose';
+
+  /**
+   * Text color variant.
+   */
+  text_color?: 'default' | 'inverted' | 'primary';
+  textColor?: 'default' | 'inverted' | 'primary';
+
+  /**
+   * Additional optional CSS classes.
+   */
+  class?: string;
+  className?: string;
+}
+
+const {
+  text,
+  text_size,
+  textSize = text_size || 'normal',
+  line_height,
+  lineHeight = line_height || 'default',
+  text_color,
+  textColor = text_color || 'default',
+  class: extraClass = '',
+  className = '',
+} = Astro.props;
+
+// 1. Text color variants with matching link hover colors
+const colorMap: Record<string, string> = {
+  default: 'text-base-content [&_a]:hover:text-base-content/70',
+  inverted: 'text-base-100 [&_a]:hover:text-base-100/70',
+  primary: 'text-primary [&_a]:hover:text-primary/70',
+};
+
+// 2. Responsive text size scale
+const sizeMap: Record<string, string> = {
+  'text-xs': 'text-xs md:text-sm xl:text-base',
+  'text-sm': 'text-sm md:text-base xl:text-lg',
+  normal: 'text-base md:text-lg xl:text-xl',
+  'text-lg': 'text-lg md:text-xl xl:text-2xl',
+  'text-xl': 'text-xl md:text-2xl xl:text-3xl',
+  'text-2xl': 'text-2xl md:text-3xl xl:text-4xl',
+  'text-3xl': 'text-3xl md:text-4xl xl:text-5xl',
+  'text-4xl': 'text-4xl md:text-5xl xl:text-6xl',
+  'text-5xl': 'text-5xl md:text-6xl xl:text-7xl',
+  'text-6xl': 'text-6xl md:text-7xl xl:text-8xl',
+  'text-7xl': 'text-7xl md:text-8xl xl:text-9xl',
+};
+
+// 3. Line height variants
+const lineHeightMap: Record<string, string> = {
+  default: '',
+  none: 'leading-none',
+  tight: 'leading-tight',
+  snug: 'leading-snug',
+  normal: 'leading-normal',
+  relaxed: 'leading-relaxed',
+  loose: 'leading-loose',
+};
+
+// 4. Base child element typography selectors matching Drupal juc_sdc:text
+const baseTypographyClasses = [
+  '[&_h2]:mt-6 [&_h2]:mb-3 [&_h3]:mt-4 [&_h3]:mb-2 [&_h4]:mt-3 [&_h4]:mb-1 [&_h5]:my-2 [&_h6]:my-1',
+  '[&_h2]:text-2xl [&_h2]:lg:text-3xl [&_h3]:text-xl [&_h3]:lg:text-2xl [&_h4]:text-lg [&_h4]:lg:text-xl',
+  '[&_p]:mb-4',
+  '[&_li]:mb-1 [&_ol]:my-4 [&_ol]:list-decimal [&_ol]:pl-5 [&_ul]:my-4 [&_ul]:list-disc [&_ul]:pl-5',
+  '[&>*:first-child]:mt-0 [&>*:last-child]:mb-0',
+  '[&_a]:underline [&_a]:underline-offset-2 [&_a]:transition [&_a]:duration-300',
+  '[&_table]:my-6 [&_td]:p-3 [&_th]:p-3 [&_tr]:border-b [&_tr]:border-b-base-300',
+  '[&_blockquote]:xl:text-3xl [&_blockquote]:text-xl [&_blockquote]:italic [&_blockquote]:md:text-2xl',
+  '[&_blockquote]:m-auto [&_blockquote]:max-w-3xl [&_blockquote]:my-8 [&_blockquote]:border-l-4 [&_blockquote]:border-base-300 [&_blockquote]:py-1.5 [&_blockquote]:pl-4',
+  '[&_figure]:my-6 [&_figure]:w-fit',
+  '[&_figcaption]:block [&_figcaption]:pt-2 [&_figcaption]:pb-3 [&_figcaption]:text-sm [&_figcaption]:opacity-80 [&_figcaption]:lg:text-base',
+].join(' ');
+
+const textClasses = [
+  baseTypographyClasses,
+  colorMap[textColor] || colorMap.default,
+  sizeMap[textSize] || sizeMap.normal,
+  lineHeightMap[lineHeight] || '',
+  extraClass,
+  className,
+]
+  .filter(Boolean)
+  .join(' ');
+---
+
+{
+  text ? (
+    <div class={textClasses} set:html={text} />
+  ) : (
+    <div class={textClasses}>
+      <slot />
+    </div>
+  )
+}

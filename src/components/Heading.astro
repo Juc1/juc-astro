@@ -1,0 +1,168 @@
+---
+/**
+ * @file Heading.astro
+ * @description Heading component supporting dynamic levels (h1-h6), responsive typography,
+ * text alignment, semantic color variants, and optional link wrapping.
+ *
+ * Direct 1:1 port of Drupal Single Directory Component (SDC):
+ * `juc_sdc:heading` (drupal/web/modules/custom/juc_sdc/components/heading/)
+ *
+ * Supported features:
+ * - Dynamic heading levels: h1, h2, h3, h4, h5, h6 (defaults to h2).
+ * - Responsive typography scaling: from heading-responsive-xl to 8xl.
+ * - Semantic text color inheritance: 'default' (inherit), 'inverted' (text-base-100), 'primary'.
+ * - Alignment: left, center, right.
+ * - Optional URL link wrapper.
+ * - Supports passing text via `heading_text` prop or via default `<slot />`.
+ */
+
+export interface Props {
+  /**
+   * Heading text content. If omitted, slot content is rendered.
+   */
+  heading_text?: string;
+  headingText?: string;
+  text?: string;
+
+  /**
+   * HTML heading level (1 to 6). Defaults to 2.
+   */
+  level?: 1 | 2 | 3 | 4 | 5 | 6 | '1' | '2' | '3' | '4' | '5' | '6';
+
+  /**
+   * Responsive text sizing variant.
+   */
+  text_size?:
+    | 'default'
+    | 'heading-responsive-8xl'
+    | 'heading-responsive-7xl'
+    | 'heading-responsive-6xl'
+    | 'heading-responsive-5xl'
+    | 'heading-responsive-4xl'
+    | 'heading-responsive-3xl'
+    | 'heading-responsive-2xl'
+    | 'heading-responsive-xl';
+  textSize?:
+    | 'default'
+    | 'heading-responsive-8xl'
+    | 'heading-responsive-7xl'
+    | 'heading-responsive-6xl'
+    | 'heading-responsive-5xl'
+    | 'heading-responsive-4xl'
+    | 'heading-responsive-3xl'
+    | 'heading-responsive-2xl'
+    | 'heading-responsive-xl';
+
+  /**
+   * Text color variant.
+   */
+  text_color?: 'default' | 'inverted' | 'primary';
+  textColor?: 'default' | 'inverted' | 'primary';
+
+  /**
+   * Horizontal text alignment.
+   */
+  align?: 'left' | 'center' | 'right';
+
+  /**
+   * Optional URL. When present, heading is wrapped in an interactive anchor link.
+   */
+  url?: string;
+
+  /**
+   * Custom font style variant.
+   */
+  font_style?: 'default' | 'cormorant' | 'cormorant-italic';
+  fontStyle?: 'default' | 'cormorant' | 'cormorant-italic';
+
+  /**
+   * Additional optional CSS classes.
+   */
+  class?: string;
+  className?: string;
+}
+
+const {
+  heading_text,
+  headingText = heading_text,
+  text = headingText,
+  level = 2,
+  text_size,
+  textSize = text_size || 'heading-responsive-4xl',
+  text_color,
+  textColor = text_color || 'default',
+  align = 'left',
+  url,
+  font_style,
+  fontStyle = font_style || 'default',
+  class: extraClass = '',
+  className = '',
+} = Astro.props;
+
+// Determine semantic HTML tag (h1, h2, h3, h4, h5, h6)
+const normalizedLevel = Number(level);
+const validLevel = normalizedLevel >= 1 && normalizedLevel <= 6 ? normalizedLevel : 2;
+const Tag = `h${validLevel}` as 'h1' | 'h2' | 'h3' | 'h4' | 'h5' | 'h6';
+
+// 1. Text Alignment
+const alignMap: Record<string, string> = {
+  left: 'text-left',
+  center: 'text-center',
+  right: 'text-right',
+};
+
+// 2. Text Color
+const colorMap: Record<string, string> = {
+  default: 'text-inherit',
+  inverted: 'text-base-100',
+  primary: 'text-primary',
+};
+
+// 3. Responsive Text Size variants
+const sizeMap: Record<string, string> = {
+  default: 'text-2xl md:text-3xl lg:text-4xl font-bold',
+  'heading-responsive-8xl': 'text-5xl sm:text-6xl md:text-7xl lg:text-8xl font-bold tracking-tight',
+  'heading-responsive-7xl': 'text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-bold tracking-tight',
+  'heading-responsive-6xl': 'text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-bold tracking-tight',
+  'heading-responsive-5xl': 'text-3xl sm:text-4xl md:text-5xl font-bold tracking-tight',
+  'heading-responsive-4xl': 'text-2xl sm:text-3xl md:text-4xl font-bold tracking-tight',
+  'heading-responsive-3xl': 'text-xl sm:text-2xl md:text-3xl font-bold',
+  'heading-responsive-2xl': 'text-lg sm:text-xl md:text-2xl font-bold',
+  'heading-responsive-xl': 'text-base sm:text-lg md:text-xl font-bold',
+};
+
+// 4. Font Style variants
+const fontStyleMap: Record<string, string> = {
+  default: '',
+  cormorant: 'font-cormorant',
+  'cormorant-italic': 'font-cormorant italic',
+};
+
+const hasUrl = Boolean(url && url !== 'No URL');
+
+const headingClasses = [
+  alignMap[align] || 'text-left',
+  colorMap[textColor] || 'text-inherit',
+  sizeMap[textSize] || sizeMap['heading-responsive-4xl'],
+  fontStyleMap[fontStyle] || '',
+  hasUrl ? 'duration-300 hover:scale-105 hover:opacity-90 transition-transform' : '',
+  extraClass,
+  className,
+]
+  .filter(Boolean)
+  .join(' ');
+---
+
+<Tag class={headingClasses}>
+  {
+    hasUrl ? (
+      <a href={url} class="text-inherit hover:text-primary transition-colors no-underline">
+        {text ? text : <slot />}
+      </a>
+    ) : text ? (
+      text
+    ) : (
+      <slot />
+    )
+  }
+</Tag>
