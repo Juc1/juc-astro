@@ -1,0 +1,173 @@
+---
+/**
+ * @file ThemeControllerCircles.astro
+ * @description Five colored circular radio buttons for switching themes with 1:1 parity with
+ * Drupal SDC `daisyui_sdc:theme_controller_circles`.
+ *
+ * Supports themes: Orange, Retro (Pink), Coffee (Brown), Valentine (Pink), and Aqua (Blue).
+ */
+
+export interface ThemeOption {
+  value: string;
+  label?: string;
+  color?: string;
+}
+
+export interface Props {
+  /** HTML radio group name attribute (default: "theme-radios") */
+  name?: string;
+  /**
+   * Optional custom themes list. Can be passed as an array of objects ({ value, label, color })
+   * or as an array of theme name strings (e.g. ['orange', 'retro', 'coffee', 'valentine', 'aqua']).
+   */
+  themes?: (ThemeOption | string)[];
+  /** Additional CSS utility classes */
+  class?: string;
+}
+
+/**
+ * Standard palette color map for DaisyUI themes.
+ * Provides fallback labels and hex preview colors when themes are passed as string names.
+ */
+const KNOWN_THEME_PALETTE: Record<string, { label: string; color: string }> = {
+  orange: { label: 'Orange', color: '#FF8F00' },
+  retro: { label: 'Retro (Pink)', color: '#FF9FA0' },
+  pink: { label: 'Pink', color: '#FF9FA0' },
+  coffee: { label: 'Coffee (Brown)', color: '#DB924C' },
+  valentine: { label: 'Valentine (Pink)', color: '#F43098' },
+  aqua: { label: 'Aqua (Blue)', color: '#13ECF3' },
+  lemonade: { label: 'Lemonade', color: '#88C057' },
+  purple: { label: 'Purple', color: '#9333EA' },
+  dark: { label: 'Dark', color: '#1E293B' },
+};
+
+const defaultThemes: ThemeOption[] = [
+  { value: 'orange', label: 'Orange', color: '#FF8F00' },
+  { value: 'retro', label: 'Retro (Pink)', color: '#FF9FA0' },
+  { value: 'coffee', label: 'Coffee (Brown)', color: '#DB924C' },
+  { value: 'valentine', label: 'Valentine (Pink)', color: '#F43098' },
+  { value: 'aqua', label: 'Aqua (Blue)', color: '#13ECF3' },
+];
+
+const {
+  name = 'theme-radios',
+  themes = defaultThemes,
+  class: className = '',
+} = Astro.props;
+
+/**
+ * Normalize incoming themes to ensure each has a valid value, label, and hex color,
+ * whether passed as full ThemeOption objects or shorthand string identifiers.
+ */
+const normalizedThemes: ThemeOption[] = (themes || defaultThemes).map((item) => {
+  if (typeof item === 'string') {
+    const fallback = KNOWN_THEME_PALETTE[item] || {
+      label: item.charAt(0).toUpperCase() + item.slice(1),
+      color: '#888888',
+    };
+    return {
+      value: item,
+      label: fallback.label,
+      color: fallback.color,
+    };
+  }
+  const fallback = KNOWN_THEME_PALETTE[item.value];
+  return {
+    value: item.value,
+    label: item.label || fallback?.label || item.value,
+    color: item.color || fallback?.color || '#888888',
+  };
+});
+---
+
+<fieldset class={`fieldset flex flex-row flex-wrap justify-between w-full p-2 md:p-4 rounded-box ${className}`}>
+  {
+    normalizedThemes.map((theme) => (
+      <input
+        type="radio"
+        name={name}
+        class="theme-controller w-8 h-8 md:!w-10 md:!h-10 rounded-full border-2 border-white cursor-pointer hover:scale-110 transition-transform checked:ring-2 checked:ring-offset-2 checked:ring-white"
+        style={`background-color: ${theme.color}; appearance: none;`}
+        value={theme.value}
+        aria-label={theme.label}
+      />
+    ))
+  }
+</fieldset>
+
+<script>
+  /**
+   * Client-side DaisyUI theme controller synchronization.
+   *
+   * Replicates Drupal SDC `theme_controller_circles.js` behavior:
+   * 1. Listens for change events on `.theme-controller` radio inputs.
+   * 2. Dynamically sets `data-theme` on `document.documentElement` to trigger CSS variables and GSAP wipes.
+   * 3. Persists user selection in `localStorage`.
+   * 4. Synchronizes checked states across all theme widgets on the page.
+   */
+  function initThemeControllerCircles() {
+    const docEl = document.documentElement;
+    const storageKey = 'theme';
+
+    function syncRadios(themeName: string | null) {
+      if (!themeName) return;
+      const radios = document.querySelectorAll<HTMLInputElement>('.theme-controller[type="radio"]');
+      radios.forEach((radio) => {
+        radio.checked = radio.value === themeName;
+      });
+    }
+
+    // Attach change handlers to all theme-controller radio inputs
+    const controllers = document.querySelectorAll<HTMLInputElement>('.theme-controller');
+    controllers.forEach((el) => {
+      if (el.dataset.themeBound === 'true') return;
+      el.dataset.themeBound = 'true';
+
+      el.addEventListener('change', () => {
+        const selectedTheme = el.value;
+        if (selectedTheme) {
+          docEl.setAttribute('data-theme', selectedTheme);
+          localStorage.setItem(storageKey, selectedTheme);
+          syncRadios(selectedTheme);
+        }
+      });
+    });
+
+    // Initial sync with currently active theme
+    const activeTheme = docEl.getAttribute('data-theme') || localStorage.getItem(storageKey);
+    if (activeTheme) {
+      docEl.setAttribute('data-theme', activeTheme);
+      syncRadios(activeTheme);
+    }
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initThemeControllerCircles);
+  } else {
+    initThemeControllerCircles();
+  }
+</script>
+
+<style is:global>
+  /**
+   * Universal DaisyUI Theme Transition
+   *
+   * Replicates Drupal SDC `theme_controller_circles.css`:
+   * In standard DaisyUI, toggling `data-theme` on <html> instantly switches all CSS custom
+   * properties (--color-base-100, --color-primary, etc.).
+   *
+   * By declaring smooth transitions on `:root` and all descendants (`:root *`), theme
+   * changes transition gradually over 2 seconds (matching the GSAP hue wipe duration on the
+   * homepage and providing a smooth fade-in across all other pages like Services and Portfolio).
+   */
+  :root {
+    transition: background-color 2s ease, color 2s ease, border-color 2s ease;
+  }
+
+  :root *,
+  :root *::before,
+  :root *::after {
+    transition: background-color 2s ease, color 2s ease, border-color 2s ease, fill 2s ease, stroke 2s ease;
+  }
+</style>
+
