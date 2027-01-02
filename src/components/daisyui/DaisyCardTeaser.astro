@@ -54,10 +54,37 @@ export interface Props {
   height?: 'auto' | 'full';
   /** Card frame style (default: "full") */
   style?: 'full' | 'framed' | 'border' | 'dash';
+  /** Border thickness when using Bordered/Dashed style or setting a custom border (default: "default") */
+  border_width?: 'default' | '1' | '2' | '4';
+  /**
+   * Curated semantic DaisyUI border color token (default: "default").
+   * Uses theme-adaptive opacity tokens ('base-content/10', 'base-content/15', 'base-content/25')
+   * instead of hardcoded grays, and omits status colors ('info', 'success', 'warning', 'error')
+   * to maintain 1:1 parity with Drupal SDC `daisy-card-teaser`.
+   */
+  border_color?:
+    | 'default'
+    | 'base-200'
+    | 'base-300'
+    | 'base-content/10'
+    | 'base-content/15'
+    | 'base-content/25'
+    | 'primary'
+    | 'secondary'
+    | 'accent'
+    | 'neutral';
   /** Apply 10px top accent border (default: false) */
   border_top?: boolean;
   /** Color token for 10px top accent border (default: "primary") */
-  border_top_color?: 'primary' | 'secondary' | 'accent' | 'neutral' | 'base-300';
+  border_top_color?:
+    | 'primary'
+    | 'secondary'
+    | 'accent'
+    | 'neutral'
+    | 'base-300'
+    | 'base-content/10'
+    | 'base-content/15'
+    | 'base-content/25';
   /** Background surface token (default: "default") */
   background?:
     | 'default'
@@ -93,6 +120,8 @@ const {
   orientation = 'vertical',
   height = 'full',
   style = 'full',
+  border_width = 'default',
+  border_color = 'default',
   border_top = false,
   border_top_color = 'primary',
   background = 'default',
@@ -126,13 +155,40 @@ const aspectRatioClasses: Record<string, string> = {
   '2:1': 'aspect-2/1',
 };
 
-// Border top colors
+// Border width classes (matching Drupal SDC `daisy-card-teaser.twig`)
+const borderWidthClasses: Record<string, string> = {
+  default: '',
+  '1': 'border',
+  '2': 'border-2',
+  '4': 'border-4',
+};
+
+// Curated card border color classes: semantic DaisyUI v5 tokens only.
+// Includes browser-evaluated `color-mix()` opacity tokens (`border-base-content/10`,
+// `/15`, `/25`) for subtle neutral hairlines across both light and dark themes.
+const borderColorClasses: Record<string, string> = {
+  default: '',
+  'base-200': 'border-base-200',
+  'base-300': 'border-base-300',
+  'base-content/10': 'border-base-content/10',
+  'base-content/15': 'border-base-content/15',
+  'base-content/25': 'border-base-content/25',
+  primary: 'border-primary',
+  secondary: 'border-secondary',
+  accent: 'border-accent',
+  neutral: 'border-neutral',
+};
+
+// Border top colors (matching Drupal SDC `daisy-card-teaser.twig`)
 const borderTopColorClasses: Record<string, string> = {
   primary: 'border-t-primary',
   secondary: 'border-t-secondary',
   accent: 'border-t-accent',
   neutral: 'border-t-neutral',
   'base-300': 'border-t-base-300',
+  'base-content/10': 'border-t-base-content/10',
+  'base-content/15': 'border-t-base-content/15',
+  'base-content/25': 'border-t-base-content/25',
 };
 
 // Frame styles
@@ -162,6 +218,10 @@ const classes = [
   'transition duration-300 hover:-translate-y-1 hover:shadow-2xl',
   orientation === 'horizontal' ? 'md:card-side' : '',
   styleClasses[style] || '',
+  // Automatically apply `card-border` when an explicit border width is selected on non-bordered card styles
+  style !== 'border' && style !== 'dash' && ['1', '2', '4'].includes(border_width) ? 'card-border' : '',
+  borderWidthClasses[border_width] || '',
+  borderColorClasses[border_color] || '',
   backgroundClasses[background] || backgroundClasses.default,
   shadow === 'none' ? 'shadow-none' : shadowClasses[shadow] || 'shadow-xl',
   border_top ? `border-t-[10px] ${borderTopColorClasses[border_top_color] || 'border-t-primary'}` : '',

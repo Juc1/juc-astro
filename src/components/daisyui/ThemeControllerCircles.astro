@@ -2,9 +2,11 @@
 /**
  * @file ThemeControllerCircles.astro
  * @description Five colored circular radio buttons for switching themes with 1:1 parity with
- * Drupal SDC `daisyui_sdc:theme_controller_circles`.
+ * Drupal SDC `juc_sdc_drupal_module:theme_controller_circles`.
  *
- * Supports themes: Orange, Retro (Pink), Coffee (Brown), Valentine (Pink), and Aqua (Blue).
+ * Default themes match Drupal: Tangerine, Periwinkle, Coffee, Coral, and Mermaid.
+ * Each radio scopes its own `data-theme` so `bg-primary` resolves dynamically from the
+ * theme's DaisyUI `--color-primary` token (with optional inline color override).
  */
 
 export interface ThemeOption {
@@ -26,27 +28,29 @@ export interface Props {
 }
 
 /**
- * Standard palette color map for DaisyUI themes.
- * Provides fallback labels and hex preview colors when themes are passed as string names.
+ * Standard label map for active DaisyUI themes (renamed orange -> tangerine,
+ * aqua -> mermaid; removed pink, bumblebee, lemonade, purple).
+ * Swatch colors now resolve dynamically via `data-theme` + `bg-primary` matching Drupal's
+ * `theme_controller_circles.twig` (explicit `color` overrides remain supported if passed).
  */
-const KNOWN_THEME_PALETTE: Record<string, { label: string; color: string }> = {
-  orange: { label: 'Orange', color: '#FF8F00' },
-  retro: { label: 'Retro (Pink)', color: '#FF9FA0' },
-  pink: { label: 'Pink', color: '#FF9FA0' },
-  coffee: { label: 'Coffee (Brown)', color: '#DB924C' },
-  valentine: { label: 'Valentine (Pink)', color: '#F43098' },
-  aqua: { label: 'Aqua (Blue)', color: '#13ECF3' },
-  lemonade: { label: 'Lemonade', color: '#88C057' },
-  purple: { label: 'Purple', color: '#9333EA' },
-  dark: { label: 'Dark', color: '#1E293B' },
+const KNOWN_THEME_PALETTE: Record<string, { label: string }> = {
+  tangerine: { label: 'Tangerine' },
+  periwinkle: { label: 'Periwinkle' },
+  coffee: { label: 'Coffee' },
+  coral: { label: 'Coral' },
+  mermaid: { label: 'Mermaid' },
+  retro: { label: 'Retro' },
+  valentine: { label: 'Valentine' },
+  dark: { label: 'Dark' },
 };
 
+// Default 5 swatch circles matching Drupal's `theme_controller_circles` defaults
 const defaultThemes: ThemeOption[] = [
-  { value: 'orange', label: 'Orange', color: '#FF8F00' },
-  { value: 'retro', label: 'Retro (Pink)', color: '#FF9FA0' },
-  { value: 'coffee', label: 'Coffee (Brown)', color: '#DB924C' },
-  { value: 'valentine', label: 'Valentine (Pink)', color: '#F43098' },
-  { value: 'aqua', label: 'Aqua (Blue)', color: '#13ECF3' },
+  { value: 'tangerine', label: 'Tangerine' },
+  { value: 'periwinkle', label: 'Periwinkle' },
+  { value: 'coffee', label: 'Coffee' },
+  { value: 'coral', label: 'Coral' },
+  { value: 'mermaid', label: 'Mermaid' },
 ];
 
 const {
@@ -56,26 +60,24 @@ const {
 } = Astro.props;
 
 /**
- * Normalize incoming themes to ensure each has a valid value, label, and hex color,
+ * Normalize incoming themes to ensure each has a valid value and capitalized label,
  * whether passed as full ThemeOption objects or shorthand string identifiers.
  */
 const normalizedThemes: ThemeOption[] = (themes || defaultThemes).map((item) => {
   if (typeof item === 'string') {
     const fallback = KNOWN_THEME_PALETTE[item] || {
       label: item.charAt(0).toUpperCase() + item.slice(1),
-      color: '#888888',
     };
     return {
       value: item,
       label: fallback.label,
-      color: fallback.color,
     };
   }
   const fallback = KNOWN_THEME_PALETTE[item.value];
   return {
     value: item.value,
-    label: item.label || fallback?.label || item.value,
-    color: item.color || fallback?.color || '#888888',
+    label: item.label || fallback?.label || item.value.charAt(0).toUpperCase() + item.value.slice(1),
+    color: item.color,
   };
 });
 ---
@@ -83,14 +85,18 @@ const normalizedThemes: ThemeOption[] = (themes || defaultThemes).map((item) => 
 <fieldset class={`fieldset flex flex-row flex-wrap justify-between w-full p-2 md:p-4 rounded-box ${className}`}>
   {
     normalizedThemes.map((theme) => (
-      <input
-        type="radio"
-        name={name}
-        class="theme-controller w-8 h-8 md:!w-10 md:!h-10 rounded-full border-2 border-white cursor-pointer hover:scale-110 transition-transform checked:ring-2 checked:ring-offset-2 checked:ring-white"
-        style={`background-color: ${theme.color}; appearance: none;`}
-        value={theme.value}
-        aria-label={theme.label}
-      />
+      /* Match Drupal's tooltip + data-theme + bg-primary pattern so swatch circles always reflect each theme's true --color-primary */
+      <div class="tooltip" data-tip={theme.label}>
+        <input
+          type="radio"
+          name={name}
+          data-theme={theme.value}
+          class="theme-controller appearance-none bg-primary w-8 h-8 md:!w-10 md:!h-10 rounded-full border-2 border-white cursor-pointer hover:scale-110 transition-transform checked:ring-2 checked:ring-offset-2 checked:ring-white block"
+          style={theme.color ? `background-color: ${theme.color}; appearance: none;` : 'appearance: none;'}
+          value={theme.value}
+          aria-label={theme.label}
+        />
+      </div>
     ))
   }
 </fieldset>

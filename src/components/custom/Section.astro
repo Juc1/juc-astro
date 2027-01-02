@@ -139,6 +139,11 @@ const {
 } = Astro.props;
 
 // 1. Width constraints
+// Percentage max-widths apply from the `lg` breakpoint (>= 1024px) upward.
+// These intentionally pair with `w-full` (NOT Tailwind's `.container`) on the
+// inner content wrapper below so percentages like `90%` are measured directly
+// against the viewport width instead of competing with or multiplying against
+// Tailwind `.container`'s stepped pixel breakpoints (1024px / 1280px / 1536px).
 const widthMap: Record<string, string> = {
   '100%': 'lg:max-w-full',
   '90%': 'lg:max-w-[90%]',
@@ -257,8 +262,14 @@ const sectionClasses = [
   .filter(Boolean)
   .join(' ');
 
+// Inner content wrapper: intentionally uses `w-full` instead of Tailwind's `.container`.
+// Previously, combining `container` with `widthMap[width]` (e.g. `lg:max-w-[90%]`) on the
+// same element caused Tailwind's default `.container` media queries (`xl: 1280px`, `2xl: 1536px`)
+// to compete in the CSS cascade with the percentage `width` prop, and diverged from Drupal's
+// `section.twig` where `.container` was removed for the same reason. Using `w-full` keeps
+// `width` as the single source of truth while retaining `px-4` horizontal breathing room.
 const innerContentClasses = [
-  'container mx-auto px-4 relative z-10',
+  'w-full mx-auto px-4 relative z-10',
   widthMap[width] || 'lg:max-w-full',
 ]
   .filter(Boolean)

@@ -1,8 +1,8 @@
 {
-  "name": "juc-astro",
+  "name": "juc-astro-components-node-module",
   "version": "0.1.0",
   "type": "module",
-  "description": "Custom layout and primitive components for Astro, providing 1:1 parity with Drupal juc_sdc",
+  "description": "Custom layout and primitive components for Astro, providing 1:1 parity with Drupal juc-sdc-drupal-module",
   "main": "./src/index.ts",
   "types": "./src/index.ts",
   "exports": {

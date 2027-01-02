@@ -1,6 +1,6 @@
-# juc-astro
+# juc-astro-components-node-module
 
-Custom layout and primitive components library for [Astro](https://astro.build), designed to maintain 1:1 parity with the Drupal 11 [juc_sdc](https://github.com/Juc1/juc_sdc) module.
+Custom layout and primitive components library for [Astro](https://astro.build), designed to maintain 1:1 parity with the Drupal 11 [juc-sdc-drupal-module](https://github.com/Juc1/juc-sdc-drupal-module) module.
 
 ## Overview
 
@@ -8,7 +8,7 @@ This package ports Drupal Single Directory Components (SDC) for layout and typog
 
 ## Components
 
-The following components are targeted for parity with `juc_sdc`:
+The following components are targeted for parity with `juc-sdc-drupal-module`:
 
 - `box`: Layout box / container wrapper
 - `grid`: CSS grid layout component
@@ -24,15 +24,13 @@ The following components are targeted for parity with `juc_sdc`:
 
 ```bash
 # In your Astro project
-npm install github:Juc1/juc-astro
+npm install github:Juc1/juc-astro-components-node-module
 ```
 
 Or for local development:
 
-```json
-"dependencies": {
-  "juc-astro": "file:../juc-astro"
-}
+```bash
+npm link ~/sdc-to-astro-components/juc-astro-components-node-module
 ```
 
 ## License
